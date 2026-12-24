@@ -1,5 +1,5 @@
 // 体重打卡 service worker：缓存页面外壳，离线也能打开
-var CACHE = 'weight-checkin-v3';
+var CACHE = 'weight-checkin-v5';
 var ASSETS = ['./', './index.html', './manifest.json', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-180.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(ASSETS); }).then(function () { return self.skipWaiting(); }));
