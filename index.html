@@ -48,7 +48,7 @@ h2{font-size:17px;margin:26px 0 8px}
 .tile.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
 .tile{cursor:pointer}
 .apphead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.install{display:none;font:inherit;font-size:13px;font-weight:700;padding:8px 14px;border-radius:10px;border:1px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer}
+.install{display:inline-block;font:inherit;font-size:13px;font-weight:700;padding:8px 14px;border-radius:10px;border:1px solid var(--ink);background:var(--ink);color:#fff;cursor:pointer}
 .install.show{display:inline-block}
 .iotip{font-size:12px;color:var(--muted);margin-top:8px}
 .modal{position:fixed;inset:0;background:rgba(11,11,11,.42);display:none;align-items:center;justify-content:center;padding:20px;z-index:60}
@@ -751,14 +751,23 @@ body:not(.locked) .gate{display:none}
       navigator.serviceWorker.register('sw.js').catch(function () {});
     }
     var dp = null, btn = $('btnInstall');
-    window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); dp = e; if (btn) btn.classList.add('show'); });
+    window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); dp = e; });
+    window.addEventListener('appinstalled', function () { dp = null; });
     if (btn) btn.onclick = function () {
-      if (dp) { dp.prompt(); dp = null; btn.classList.remove('show'); }
-      else {
-        alert('iPhone：点底部「分享」→「添加到主屏幕」\nAndroid：点右上角「⋮」→「安装应用 / 添加到主屏幕」');
-      }
+      if (dp) { dp.prompt(); dp = null; return; }
+      var ua = navigator.userAgent || '';
+      var isHuawei = /HuaweiBrowser|HarmonyOS|HMSCore|HUAWEI/i.test(ua);
+      var isEdge = /EdgA|EdgiOS|Edg\//.test(ua);
+      var isSafari = /Safari/.test(ua) && !/Chrome|Android|Edg|OPR/.test(ua);
+      var isChromeLike = /Chrome\//.test(ua) && !/HuaweiBrowser|HarmonyOS|MiuiBrowser|MQQBrowser|UCBrowser|Quark|SamsungBrowser|OPR|VivoBrowser|HeyTapBrowser|Edg/.test(ua);
+      var t;
+      if (isHuawei) t = '华为 / 鸿蒙浏览器：点底部或右上角菜单（三条线 / 三点 / ⋯）→「添加到主屏幕」或「添加到桌面」→ 确认。\n\n如果菜单里没有这一项：点浏览器菜单里的「在浏览器中打开」/复制链接，换 Chrome 或 Edge 打开，再点右上角 ⋮ →「安装应用」。';
+      else if (isSafari) t = 'iPhone：点底部中间的「分享」按钮（方框带向上箭头）→ 向下滑找到「添加到主屏幕」→ 右上角「添加」。';
+      else if (isEdge) t = 'Edge：点底部「≡」菜单 →「添加到手机」→ 确认；或点右上角 ⋮ →「安装应用」。';
+      else if (isChromeLike) t = 'Chrome：点右上角「⋮」→「安装应用」（部分机型叫「添加到主屏幕」）→ 确认。\n如果没看到：先点 ⋮ →「在浏览器中打开」，再试一次。';
+      else t = '当前浏览器里：点菜单（右上角 ⋮ 或底部 ≡）→「添加到主屏幕」或「安装应用」。\nAndroid 推荐 Chrome / Edge，iPhone 用 Safari。';
+      alert(t);
     };
-    window.addEventListener('appinstalled', function () { if (btn) btn.classList.remove('show'); });
   })();
 
   // ---------- init ----------
